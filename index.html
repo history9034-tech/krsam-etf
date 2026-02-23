@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>크삼ETF</title>
+    
+    <!-- PWA 설정 (단일 파일로 완성) -->
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoi7Y2o7LmY7ZSEIiwic2hvcnRfbmFtZSI6Iu2NqOy5mO2UhCIsInN0YXJ0X3VybCI6Ii4vIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiIzEyMTIxMiIsInRoZW1lX2NvbG9yIjoiIzUyZmE3YyIsImljb25zIjpbeyJzcmMiOiJodHRwczovL3ZpYS5wbGFjZWhvbGRlci5jb20vMTkyeDE5Mi81MmZhN2MvMTIxMjEyP3RleHQ96Y244rO8Iiwic2l6ZXMiOiIxOTJ4MTkyIiwidHlwZSI6ImltYWdlL3BuZyJ9LHsic3JjIjoiaHR0cHM6Ly92aWEucGxhY2Vob2xkZXIuY29tLzUxMng1MTIvNTJmYTdjLzEyMTIxMj90ZXh0PeuFuOyjvCIsInNpemVzIjoiNTEyeDUxMiIsInR5cGUiOiJpbWFnZS9wbmcifV19">
+    <meta name="theme-color" content="#52fa7c">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="크삼ETF">
+
+    <style>
+        :root {
+            --bg-color: #121212;
+            --panel-bg: #1e1e1e;
+            --text-color: #e0e0e0;
+            --border-color: #333;
+            --success-color: #52fa7c;
+            --danger-color: #ff5252;
+            --warning-color: #ff9800;
+            --info-color: #2979ff;
+            --special-color: #d066ff;
+            --kr-color: #29b6f6;
+            --us-color: #ab47bc;
+            --cash-color: #bdbdbd;
+            --sub-row-bg: #161616;
+            --tax-color: #42a5f5;
+            --group-header-bg: #ffcc80;
+        }
+        * { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif !important; box-sizing: border-box; }
+        body { background-color: var(--bg-color); color: var(--text-color); padding: 20px; margin: 0; padding-bottom: 50px; }
+    
+        .container { max-width: 100%; margin: 0 auto; }
+    
+        input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
+        /* Controls */
+        .controls { display: flex; align-items: center; gap: 15px; margin-left: auto; flex-wrap: wrap; justify-content: center; }
+        .switch-wrapper { display: flex; align-items: center; background: #252526; padding: 5px 12px; border-radius: 20px; border: 1px solid #444; }
+        .switch-label { font-size: 0.85rem; margin-right: 10px; color: #bbb; font-weight: bold; }
+        .toggle-switch { position: relative; display: inline-block; width: 34px; height: 18px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #555; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 12px; width: 12px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--success-color); }
+        input:checked + .slider:before { transform: translateX(16px); }
+    
+        .btn-reset { background: transparent; color: var(--success-color); border: 1px solid var(--success-color); padding: 8px 12px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; font-weight: bold; min-height: 36px; }
+        .btn-reset:hover { background-color: rgba(82, 250, 124, 0.15); }
+        /* Section Header & Info Bar */
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 15px; }
+        .header-left-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1; }
+    
+        .section-title { font-size: 1.2rem; color: #fff; padding-left: 0; font-weight: bold; display: flex; align-items: center; gap: 15px; border-left: none; margin-right: 15px; }
+    
+        .info-bar { display: flex; align-items: center; gap: 10px; background: #222; padding: 6px 12px; border-radius: 8px; border: 1px solid #333; height: 34px; box-sizing: border-box; white-space: nowrap; }
+        .info-item { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; }
+        .info-label { color: #888; font-size: 0.85rem; font-weight: bold; }
+        .info-val { color: #fff; font-weight: bold; font-size: 0.95rem; }
+        .update-time { font-size: 0.8rem; color: #666; font-weight: bold; margin-left: 5px; }
+        .update-status-safe { color: var(--success-color) !important; animation: none; }
+        .update-status-busy { color: var(--warning-color) !important; animation: blink 1s infinite; }
+        .update-status-retry { color: #ff5252 !important; animation: blink 0.5s infinite; }
+        @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+    
+        .btn-add-header { background: #222; color: var(--success-color); border: 1px dashed #555; padding: 0 15px; border-radius: 8px; height: 34px; font-size: 0.9rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: 0.2s; box-sizing: border-box; }
+        .btn-add-header:hover { background: #2a2a2a; border-color: var(--success-color); color: white; }
+    
+        /* Layout */
+        .content-wrapper { display: flex; gap: 20px; align-items: flex-start; margin-bottom: 30px; }
+        .main-column { flex: 1; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+        .portfolio-panel { background: var(--panel-bg); border-radius: 8px; border: 1px solid var(--border-color); padding: 20px; overflow-x: auto; width: 100%; box-sizing: border-box; margin-bottom: 0; padding-bottom: 10px; }
+    
+        /* Sidebar Width: 340px */
+        .side-dashboard { width: 340px; background: var(--panel-bg); border-radius: 8px; border: 1px solid var(--border-color); padding: 20px; display: flex; flex-direction: column; gap: 0; flex-shrink: 0; }
+        /* Table */
+        .port-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; min-width: 1000px; table-layout: fixed; }
+    
+        /* Column Widths */
+        .col-ticker { width: 140px; }
+        .col-qty { width: 70px; }
+        .col-avg { width: 80px; }
+        .col-cur-price { width: 80px; }
+        .col-daily-chg { width: 70px; }
+        .col-buy { width: 110px; }
+        .col-eval { width: 110px; }
+        .col-profit { width: 150px; }
+        .col-weight { width: 120px; }
+        .col-del { width: 40px; }
+        .port-table th { text-align: right; color: #888; padding: 8px 4px; border-bottom: 1px solid #444; font-weight: normal; font-size: 0.85rem; vertical-align: middle; }
+        .port-table th:first-child { text-align: left; padding-left: 5px; }
+    
+        .port-table td { padding: 6px 2px; border-bottom: 1px solid #2a2a2a; text-align: right; vertical-align: middle; white-space: nowrap; position: relative; }
+        .port-table td:first-child { text-align: left; padding-left: 5px; }
+    
+        .uni-text { font-size: 1rem; font-weight: bold; color: #e0e0e0; white-space: nowrap; }
+    
+        /* Shared Style for Underline Inputs */
+        .price-input-underline,
+        .port-ticker-input,
+        .table-cash-input,
+        .sidebar-underline-input {
+            background: transparent !important;
+            border: none !important;
+            border-bottom: 1px solid #555 !important;
+            color: white !important;
+            font-size: 1rem !important;
+            font-weight: bold !important;
+            box-sizing: border-box !important;
+            display: inline-block;
+            text-align: right;
+            padding: 2px 4px;
+            font-family: inherit;
+        }
+    
+        .price-input-underline,
+        .port-ticker-input { width: 90% !important; }
+        .price-input-underline:focus,
+        .port-ticker-input:focus,
+        .table-cash-input:focus,
+        .sidebar-underline-input:focus { outline: none; border-color: var(--info-color) !important; }
+    
+        .price-input-underline[readonly] { color: #666 !important; border-bottom: 1px dashed #444 !important; pointer-events: none; }
+        .table-cash-input { width: 150px !important; }
+    
+        /* Sidebar Input */
+        .sidebar-underline-input { width: 170px !important; font-size: 1.05rem !important; }
+        /* --- Flyout Dropdown Styles --- */
+        .weight-dropdown-wrapper { position: relative; display: inline-block; width: 55px; margin-left: 5px; }
+        .weight-trigger {
+            background: transparent; color: #e0e0e0; border-bottom: 1px solid #555;
+            font-weight: bold; font-size: 0.95rem;
+            width: 100%; text-align: right;
+            padding: 2px 0; cursor: pointer; user-select: none;
+        }
+        .weight-trigger:hover { border-bottom-color: var(--info-color); color: #fff; }
+        /* The Level 1 Menu */
+        .weight-menu-level1 {
+            position: absolute;
+            background: #252526;
+            border: 1px solid #444;
+            border-radius: 6px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.8);
+            z-index: 9999;
+            min-width: 140px;
+            display: none;
+        }
+        .weight-menu-level1.active { display: block; }
+        /* Level 1 Items */
+        .weight-item-l1 {
+            position: relative;
+            padding: 8px 12px;
+            cursor: pointer;
+            text-align: right;
+            color: #ccc;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #333;
+        }
+        .weight-item-l1:last-child { border-bottom: none; }
+        .weight-item-l1:hover { background: #333; color: white; }
+        .weight-item-l1.selected { color: var(--success-color); font-weight: bold; }
+        /* Level 2 Menu */
+        .weight-menu-level2 {
+            position: absolute;
+            top: 0;
+            right: 100%;
+            margin-right: 5px;
+            background: #2d2d2d;
+            border: 1px solid #555;
+            border-radius: 6px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.8);
+            min-width: 80px;
+            display: none;
+            z-index: 10000;
+        }
+        .weight-menu-level2.active { display: block; }
+        /* Level 2 Items */
+        .weight-item-l2 {
+            padding: 6px 12px;
+            cursor: pointer;
+            text-align: center;
+            color: #ccc;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #444;
+            white-space: nowrap;
+        }
+        .weight-item-l2:last-child { border-bottom: none; }
+        .weight-item-l2:hover { background: #444; color: white; font-weight: bold; }
+        .weight-item-l2.selected { color: var(--success-color); font-weight: bold; }
+        /* Ticker Column Wrapper */
+        .ticker-wrapper { display: flex; align-items: center; gap: 5px; justify-content: flex-start; }
+        .port-ticker-input { border-bottom: 2px solid #555 !important; text-transform: uppercase; text-align: left; width: 100% !important; }
+    
+        .cash-ticker-label { font-size: 1.0rem; font-weight: bold; color: #fff; display: flex; align-items: center; gap: 6px; justify-content: flex-start; width: 100%; margin-left: 5px; }
+        /* Group Header Row */
+        .group-header-row td {
+            background-color: var(--group-header-bg);
+            border-bottom: 1px solid #444;
+            padding: 0;
+            height: 3px;
+            line-height: 0;
+            font-size: 0;
+        }
+        .separator-row td { border-bottom: none; height: 10px; padding: 0; }
+    
+        /* Unified Cash Row Styling */
+        .cash-flex-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            width: 100%;
+            height: 100%;
+            padding: 0 10px;
+        }
+        .cash-item { display: flex; align-items: center; gap: 8px; }
+        .cash-label-std { font-size: 0.85rem; color: #888; }
+    
+        /* Side Dashboard */
+        .side-dash-group { padding: 15px 0; border-bottom: 1px solid #333; display: flex; flex-direction: column; gap: 10px; }
+        .side-dash-group:first-child { padding-top: 0; }
+        .side-dash-group:last-child { border-bottom: none; padding-bottom: 0; }
+    
+        .dash-pair { display: flex; justify-content: space-between; align-items: center; }
+        .dash-compact-row { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 2px; }
+        .input-compact { background: #2d2d2d; border: 1px solid #333; color: white !important; padding: 2px 6px; border-radius: 4px; width: 100px; text-align: right; font-size: 0.95rem; font-weight: bold; }
+        .dash-label { font-size: 0.9rem; color: #888; white-space: nowrap; }
+        .dash-val { font-size: 1.05rem; font-weight: bold; color: white; }
+        .dash-val-sub { font-size: 1.05rem; font-weight: bold; }
+        .dash-val-sub-small { font-size: 0.95rem; font-weight: bold; }
+    
+        .tot-pos { color: var(--success-color); } .tot-neg { color: var(--danger-color); } .tot-neu { color: #888; }
+        .txt-pos { color: var(--success-color) !important; } .txt-neg { color: var(--danger-color) !important; } .txt-neu { color: var(--text-color) !important; }
+        .prog-container { width: 100%; height: 6px; background-color: #333; border-radius: 3px; overflow: hidden; margin-top: 4px; }
+        .prog-bar { height: 100%; background-color: var(--success-color); width: 0%; transition: width 0.5s ease-in-out; }
+        .mini-stat-text { font-size: 0.8rem; color: #888; text-align: right; display: block; margin-top: 4px; }
+        .btn-row-del { background: transparent; color: #555; border: none; cursor: pointer; font-size: 1.2rem; }
+        .btn-row-del:hover { color: var(--success-color); }
+        /* Asset Alloc Bar & Text */
+        .alloc-container { width: 100%; height: 8px; background-color: #333; border-radius: 4px; overflow: hidden; margin-top: 5px; display: flex; }
+        .alloc-seg { height: 100%; transition: width 0.5s ease-in-out; }
+        .alloc-seg-kr { background-color: var(--kr-color); }
+        .alloc-seg-us { background-color: var(--us-color); }
+        .alloc-seg-cash { background-color: var(--cash-color); }
+    
+        .alloc-legend { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+    
+        /* Asset Allocation Item Styling */
+        .alloc-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.95rem;
+            color: var(--text-color);
+            margin-bottom: 2px;
+        }
+        .alloc-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+    
+        .alloc-left {
+            display: flex;
+            align-items: center;
+            font-size: 0.9rem;
+            font-weight: normal;
+            color: #888;
+        }
+        .alloc-right-val {
+            font-size: 0.95rem;
+            font-weight: bold;
+            color: #e0e0e0;
+            text-align: right;
+        }
+        /* Fixed Expenses CSS */
+        .fixed-row { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; }
+        .fixed-name-input { text-align: left; width: 100%; flex: 1; }
+        .fixed-cost-input { width: 90px; }
+    
+        .fixed-check { width: 18px; height: 18px; cursor: pointer; accent-color: var(--success-color); margin-right: 5px; }
+        .fixed-row.inactive .fixed-name-input,
+        .fixed-row.inactive .fixed-cost-input { color: #666 !important; text-decoration: line-through; opacity: 0.7; }
+        /* Strategy Dashboard */
+        .strategy-dashboard { background: #161616; border: 1px solid #333; border-radius: 8px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); margin-bottom: 0; width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; }
+        .strat-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #333; padding-bottom: 10px; margin-bottom: 0; }
+        .strat-title { font-size: 1.3rem; font-weight: bold; color: white; display: flex; align-items: center; gap: 10px; }
+        .strat-row { display: flex; align-items: stretch; gap: 15px; width: 100%; min-height: 80px; }
+    
+        .strat-group-card { min-width: 160px; border-radius: 8px; padding: 15px; display: flex; flex-direction: column; justify-content: center; gap: 5px; flex-shrink: 0; }
+        .group-buy { background: rgba(82, 250, 124, 0.1); border: 1px solid var(--success-color); color: var(--success-color); }
+        .group-sell { background: rgba(255, 82, 82, 0.1); border: 1px solid var(--danger-color); color: var(--danger-color); }
+        .group-title { font-size: 1.1rem; font-weight: bold; }
+        .group-total { font-size: 0.95rem; font-weight: bold; opacity: 0.9; }
+        .strat-items-container { flex: 1; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    
+        .strat-mini-card { background: #222; border: 1px solid #444; border-radius: 6px; padding: 10px 15px; display: flex; flex-direction: column; gap: 4px; min-width: 120px; transition: transform 0.2s; }
+        .strat-mini-card:hover { transform: translateY(-2px); border-color: #666; }
+        .mini-ticker { font-size: 1rem; font-weight: bold; color: white; display: flex; align-items: center; gap: 6px; }
+        .mini-qty { font-size: 1.1rem; font-weight: bold; }
+        .mini-amt { font-size: 0.85rem; font-weight: bold; opacity: 0.8; }
+    
+        .text-buy { color: var(--success-color); }
+        .text-sell { color: var(--danger-color); }
+    
+        .empty-row-msg { color: #555; font-style: italic; font-size: 0.9rem; margin-left: 10px; }
+        /* Memo Panel */
+        .memo-panel {
+            background: var(--panel-bg);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            width: 100%;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        /* --- Updated Memo Area CSS --- */
+        .memo-area {
+            width: 100%;
+            min-height: 150px;
+            background: #161616;
+            border: 1px solid #333;
+            border-radius: 6px;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif !important;
+            font-size: 1.1rem;
+            padding: 15px;
+            box-sizing: border-box;
+            line-height: 1.6;
+            overflow-y: auto;
+        }
+    
+        .memo-auto-text {
+            color: #909090;
+            font-weight: bold;
+        }
+    
+        .memo-user-row {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 4px;
+        }
+    
+        .memo-user-prefix {
+            color: #909090;
+            font-weight: bold;
+            margin-right: 5px;
+            white-space: pre;
+        }
+    
+        .memo-user-input {
+            color: #ffffff;
+            font-weight: bold;
+            outline: none;
+            flex: 1;
+            min-width: 50px;
+            word-break: break-all;
+            cursor: text;
+            white-space: pre-wrap;
+        }
+        /* MODALS */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); display: none; justify-content: center; align-items: center; z-index: 9999; backdrop-filter: blur(3px); }
+        .modal-overlay.active { display: flex; }
+        .modal-box { background: #252526; border: 1px solid #444; padding: 25px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: center; }
+        .delete-box { width: 350px; }
+        .modal-text { font-size: 1.2rem; color: #fff; margin-bottom: 25px; font-weight: bold; }
+        .modal-btns { display: flex; justify-content: center; gap: 15px; margin-top: 20px; }
+        .btn-confirm { background: var(--success-color); color: white; border: none; padding: 10px 25px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        .btn-cancel { background: #444; color: white; border: none; padding: 10px 25px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+
+        /* ==================== 모바일 최적화 (추가) ==================== */
+        @media (max-width: 900px) {
+            body { padding: 12px; }
+            .content-wrapper { flex-direction: column; gap: 15px; }
+            .side-dashboard { width: 100%; }
+            .portfolio-panel { padding: 12px; }
+            .port-table { min-width: 850px; }
+            .section-header { flex-direction: column; align-items: stretch; gap: 12px; }
+            .controls { justify-content: center; }
+            .info-bar { flex-wrap: wrap; }
+            .btn-add-header, .btn-reset { width: 100%; max-width: 320px; margin: 0 auto; }
+            input[type="text"], input[type="number"] { min-height: 44px; font-size: 1.05rem; }
+            .memo-area { min-height: 220px; font-size: 1.05rem; }
+            .strat-row { flex-direction: column; gap: 12px; }
+        }
+        @media (max-width: 480px) {
+            .port-table th, .port-table td { font-size: 0.82rem; padding: 5px 3px; }
+            .port-table { min-width: 780px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="section-header">
+        <div class="header-left-group">
+            <div class="section-title">
+                <span>크삼ETF</span>
+            </div>
+        
+            <button class="btn-add-header" onclick="addPortRow()">
+                <span>+ 종목 추가</span>
+            </button>
+        
+            <div class="info-bar">
+                <div class="info-item">
+                    <span class="info-label">USD/KRW</span>
+                    <span id="idx-krw-val" class="info-val">...</span>
+                </div>
+                <div class="info-item" style="margin-left:5px; padding-left:10px; border-left:1px solid #444;">
+                    <span class="info-label">상태:</span>
+                    <span id="last-update-time" class="update-time">대기중</span>
+                </div>
+            </div>
+        </div>
+        <div class="controls">
+            <div class="switch-wrapper">
+                <span class="switch-label">자동 업데이트 (3분)</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="autoRefreshToggle" onchange="toggleAutoRefresh()" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <button class="btn-reset" onclick="exportData()">💾 백업</button>
+            <button class="btn-reset" onclick="importData()">📂 불러오기</button>
+            <button id="installBtn" class="btn-reset" onclick="installApp()" style="display:none;">📱 앱 설치</button>
+            <button class="btn-reset" onclick="requestReset()">전체 초기화</button>
+        </div>
+    </div>
+    <div class="content-wrapper">
+        <div class="main-column">
+            <div class="portfolio-panel">
+                <table class="port-table">
+                    <colgroup>
+                        <col class="col-ticker">
+                        <col class="col-qty">
+                        <col class="col-avg">
+                        <col class="col-cur-price"> <col class="col-daily-chg"> <col class="col-buy">
+                        <col class="col-eval">
+                        <col class="col-profit">
+                        <col class="col-weight"> <col class="col-del">
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th>종목명</th>
+                            <th>보유수량</th>
+                            <th>평단가</th>
+                            <th>현재가</th> <th>등락률</th> <th>매수금액</th>
+                            <th>평가금액</th>
+                            <th>수익금 / 수익률</th>
+                            <th>현재 / 목표 비중</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="port-body"></tbody>
+                </table>
+            </div>
+            <div class="strategy-dashboard">
+                <div class="strat-header">
+                    <div class="strat-title">
+                        <span>포트폴리오 전략</span>
+                    </div>
+                </div>
+            
+                <div class="strat-row">
+                    <div class="strat-group-card group-buy">
+                        <div class="group-title">비중 확대 (매수)</div>
+                        <div class="group-total" id="strat-buy-total">Total ₩0</div>
+                    </div>
+                    <div class="strat-items-container" id="strat-buy-container">
+                    </div>
+                </div>
+                <div class="strat-row">
+                    <div class="strat-group-card group-sell">
+                        <div class="group-title">비중 축소 (매도)</div>
+                        <div class="group-total" id="strat-sell-total">Total ₩0</div>
+                    </div>
+                    <div class="strat-items-container" id="strat-sell-container">
+                    </div>
+                </div>
+            </div>
+            <div class="memo-panel">
+                <div class="strat-header">
+                    <div class="strat-title">
+                        <span>메모</span>
+                    </div>
+                </div>
+                <div id="main-memo" class="memo-area" spellcheck="false"></div>
+            </div>
+        </div>
+        <div class="side-dashboard">
+            <div class="side-dash-group">
+                <div class="dash-pair">
+                    <span class="dash-label">총 매수 금액 (주식)</span>
+                    <span class="dash-val" id="total-invest-krw">₩ 0</span>
+                </div>
+            
+                <div class="dash-pair">
+                    <span class="dash-label">총 평가 금액 (전체)</span>
+                    <span class="dash-val" id="total-asset-krw">₩ 0</span>
+                </div>
+            </div>
+            <div class="side-dash-group">
+                <div class="dash-pair">
+                    <span class="dash-label">총 수익</span>
+                    <span class="dash-val-sub" id="total-profit-display">-</span>
+                </div>
+                <div class="dash-pair">
+                    <span class="dash-label">미장 총 수익</span>
+                    <span class="dash-val-sub-small" id="us-total-profit-display">-</span>
+                </div>
+                <div class="dash-pair" style="margin-bottom: 15px;">
+                    <span class="dash-label">국장 총 수익</span>
+                    <span class="dash-val-sub-small" id="kr-total-profit-display">-</span>
+                </div>
+                <div class="dash-pair">
+                    <span class="dash-label">총 일간 수익</span>
+                    <span class="dash-val-sub" id="total-day-display">-</span>
+                </div>
+                <div class="dash-pair">
+                    <span class="dash-label">미장 일간 수익</span>
+                    <span class="dash-val-sub-small" id="us-day-display">-</span>
+                </div>
+                <div class="dash-pair">
+                    <span class="dash-label">국장 일간 수익</span>
+                    <span class="dash-val-sub-small" id="kr-day-display">-</span>
+                </div>
+            </div>
+            <div class="side-dash-group">
+                <div class="dash-compact-row" style="margin-bottom: 0;">
+                    <span class="dash-label">연초자산</span>
+                    <input type="text" id="ytd-start-input" class="sidebar-underline-input" placeholder="₩ 0"
+                           onfocus="onFocusNum(this)" onblur="onBlurNum(this, '₩')" oninput="handleYtdInput(this)">
+                </div>
+            
+                <div style="margin: 5px 0 5px 0; border-top: 1px dashed #444;"></div>
+            
+                <div id="ytd-ranking-container">
+                    </div>
+            </div>
+            <div class="side-dash-group">
+                <div style="margin-bottom: 15px;">
+                    <div class="dash-compact-row">
+                        <span class="dash-label">목표 벤치마크</span>
+                        <span id="target-benchmark" class="dash-val-sub">없음</span>
+                    </div>
+                    <div class="prog-container">
+                        <div id="target-bar" class="prog-bar"></div>
+                    </div>
+                    <span id="target-pct" class="mini-stat-text">0% 달성</span>
+                </div>
+                <div>
+                    <div class="dash-compact-row" style="margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px dashed #444;">
+                        <span class="dash-label">총 실현 수익 합계</span>
+                        <span id="realized-total-display" class="dash-val-sub">₩ 0</span>
+                    </div>
+                    <div class="dash-compact-row">
+                        <span class="dash-label">국장 실현 수익</span>
+                        <input type="text" id="realized-kr-input" class="sidebar-underline-input" placeholder="₩ 0"
+                               onfocus="onFocusNum(this)" onblur="onBlurNum(this, '₩')" oninput="handleRealizedInput(this, 'kr')">
+                    </div>
+                    <div class="dash-compact-row" style="margin-top:5px;">
+                        <span class="dash-label">미장 실현 수익</span>
+                        <input type="text" id="realized-us-input" class="sidebar-underline-input" placeholder="₩ 0"
+                               onfocus="onFocusNum(this)" onblur="onBlurNum(this, '₩')" oninput="handleRealizedInput(this, 'us')">
+                    </div>
+                
+                    <div class="dash-compact-row" style="margin-top:5px; padding-top:5px; border-top:1px dashed #333;">
+                        <span class="dash-label">양도세 (해외 22%)</span>
+                        <span id="tax-display" style="font-size:1.05rem; font-weight:bold; color:#aaa;">₩ 0</span>
+                    </div>
+                    <div class="prog-container" style="background-color:#333;">
+                        <div id="tax-deduction-bar" class="prog-bar" style="background-color: var(--tax-color);"></div>
+                    </div>
+                    <span style="font-size:0.75rem; color:#666; display:block; text-align:right; margin-top:2px;">* 250만원 공제 적용</span>
+                </div>
+            </div>
+            <div class="side-dash-group">
+                <div class="dash-compact-row">
+                    <span class="dash-label">자산 배분</span>
+                </div>
+            
+                <div class="alloc-container">
+                    <div id="bar-kr" class="alloc-seg alloc-seg-kr" style="width: 0%"></div>
+                    <div id="bar-us" class="alloc-seg alloc-seg-us" style="width: 0%"></div>
+                    <div id="bar-cash" class="alloc-seg alloc-seg-cash" style="width: 0%"></div>
+                </div>
+                <div class="alloc-legend">
+                    <div class="alloc-item">
+                        <div class="alloc-left"><span class="alloc-dot" style="background:var(--kr-color)"></span><span id="label-kr">국장 (0.0%)</span></div>
+                        <div id="alloc-val-kr" class="alloc-right-val"></div>
+                    </div>
+                    <div class="alloc-item">
+                        <div class="alloc-left"><span class="alloc-dot" style="background:var(--us-color)"></span><span id="label-us">미장 (0.0%)</span></div>
+                        <div id="alloc-val-us" class="alloc-right-val"></div>
+                    </div>
+                    <div class="alloc-item">
+                        <div class="alloc-left"><span class="alloc-dot" style="background:var(--cash-color)"></span><span id="label-cash">현금 (0.0%)</span></div>
+                        <div id="alloc-val-cash" class="alloc-right-val"></div>
+                    </div>
+                </div>
+            </div>
+        
+            <div class="side-dash-group">
+                <div class="dash-compact-row" style="margin-bottom: 10px;">
+                    <span class="dash-label">월 고정비 관리</span>
+                    <span id="fixed-total-display" class="dash-val-sub" style="font-size: 1.1rem;">₩ 0</span>
+                </div>
+                <div id="fixed-expenses-list">
+                </div>
+                <button onclick="addFixedExpense()" class="btn-add-header" style="width:100%; justify-content:center; margin-top:10px; font-size:0.8rem; height:28px;">+ 항목 추가</button>
+            </div>
+            </div>
+    </div>
+</div>
+<div id="confirm-modal" class="modal-overlay">
+    <div class="modal-box delete-box">
+        <div class="modal-text" id="modal-msg">삭제하시겠습니까?</div>
+        <div class="modal-btns">
+            <button class="btn-confirm" onclick="executeConfirm()">삭제</button>
+            <button class="btn-cancel" onclick="closeModal()">취소</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const STORAGE_KEY = 'quant_hq_v78_profit_strat_mod';
+    let appData = {
+        portfolio: [],
+        strategies: [],
+        realizedProfitKR: 0,
+        realizedProfitUS: 0,
+        fixedExpenses: [],
+        memoText: "",
+        ytdStartAmount: 0
+    };
+    let autoRefreshInterval = null;
+    let globalRate = 1430;
+    let pendingAction = null;
+    let isFetching = false;
+    // YTD Market Data Storage
+    let marketYTDData = [
+        { label: '다우', ticker: '^DJI', pct: null, display: '-' },
+        { label: 'S&P 500', ticker: '^GSPC', pct: null, display: '-' },
+        { label: 'M7', ticker: 'MAGS', pct: null, display: '-' },
+        { label: '나스닥 100', ticker: '^NDX', pct: null, display: '-' },
+        { label: '러셀 2000', ticker: '^RUT', pct: null, display: '-' },
+        { label: '코스피', ticker: '^KS11', pct: null, display: '-' },
+        { label: '코스닥', ticker: '^KQ11', pct: null, display: '-' },
+        { label: '니케이 225', ticker: '^N225', pct: null, display: '-' },
+        { label: '비트코인', ticker: 'BTC-USD', pct: null, display: '-' },
+        { label: '이더리움', ticker: 'ETH-USD', pct: null, display: '-' },
+        { label: '골드', ticker: 'GC=F', pct: null, display: '-' },
+        { label: '실버', ticker: 'SI=F', pct: null, display: '-' }
+    ];
+    let userYTDPct = null;
+    let userYTDDisplay = '-';
+    let userYTDValue = 0;
+    // 붙여넣기 할 때 스타일 유지 방지(순수 텍스트만 붙여넣기)
+    document.addEventListener('paste', function (e) {
+        const target = e.target;
+        if (target && target.classList && target.classList.contains('memo-user-input')) {
+            e.preventDefault();
+            const text = (e.originalEvent || e).clipboardData.getData('text/plain');
+            document.execCommand('insertText', false, text);
+        }
+    });
+    // --- PROXY LIST ---
+    const PROXIES = [
+        'https://api.codetabs.com/v1/proxy?quest=',
+        'https://corsproxy.io/?'
+    ];
+    // --- WEIGHT RANGES CONFIGURATION ---
+    const WEIGHT_RANGES = [
+        { min: 20, max: 30, label: '20% ~ 30%' },
+        { min: 10, max: 19, label: '10% ~ 19%' },
+        { min: 5, max: 9, label: '5% ~ 9%' },
+        { min: 1, max: 4, label: '1% ~ 4%' }
+    ];
+    function fmtNum(num) { return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+    function isNumericTicker(ticker) {
+        return /^[0-9]+$/.test(ticker);
+    }
+    // Close menus when clicking outside
+    window.onclick = function(event) {
+        if (!event.target.closest('.weight-trigger') && !event.target.closest('.weight-menu-level1')) {
+            closeAllMenus();
+        }
+    }
+    window.onload = function() {
+        loadData();
+        renderPortfolio();
+        renderFixedExpenses();
+        toggleAutoRefresh();
+    
+        const realizedKrEl = document.getElementById('realized-kr-input');
+        if(realizedKrEl) {
+            if(appData.realizedProfitKR !== undefined && appData.realizedProfitKR !== 0) realizedKrEl.value = '₩ ' + fmtNum(appData.realizedProfitKR);
+            else realizedKrEl.value = '';
+        }
+        const realizedUsEl = document.getElementById('realized-us-input');
+        if(realizedUsEl) {
+            if(appData.realizedProfitUS !== undefined && appData.realizedProfitUS !== 0) realizedUsEl.value = '₩ ' + fmtNum(appData.realizedProfitUS);
+            else realizedUsEl.value = '';
+        }
+        const ytdEl = document.getElementById('ytd-start-input');
+        if(ytdEl) {
+            if(appData.ytdStartAmount > 0) ytdEl.value = '₩ ' + fmtNum(appData.ytdStartAmount);
+            else ytdEl.value = '';
+        }
+    
+        updatePortfolioCalculations();
+        updateTaxCalculations();
+        updateAllData();
+    };
+    function loadData() {
+        let saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+            const parsed = JSON.parse(saved);
+            appData = { ...appData, ...parsed };
+            if (!appData.fixedExpenses) appData.fixedExpenses = [];
+            if (appData.realizedProfitKR === undefined) appData.realizedProfitKR = 0;
+            if (appData.realizedProfitUS === undefined) appData.realizedProfitUS = 0;
+            if (appData.memoText === undefined) appData.memoText = "";
+            if (appData.ytdStartAmount === undefined) appData.ytdStartAmount = 0;
+            appData.fixedExpenses.forEach(x => { if(x.active === undefined) x.active = true; });
+            appData.portfolio.forEach(p => {
+                const defaults = { max_weight: 0, symbolName: '' };
+                Object.keys(defaults).forEach(key => { if(p[key] === undefined) p[key] = defaults[key]; });
+            
+                if(p.splitProfit !== undefined) delete p.splitProfit;
+                if(p.sold20 !== undefined) delete p.sold20;
+                if(p.sold100 !== undefined) delete p.sold100;
+                if(p.specialWeight !== undefined) delete p.specialWeight;
+                if(p.special_target_weight !== undefined) delete p.special_target_weight;
+                if (typeof p.max_weight === 'string') {
+                    if(p.max_weight.includes('_')) p.max_weight = parseFloat(p.max_weight.split('_')[0]);
+                    else p.max_weight = parseFloat(p.max_weight);
+                }
+                if(isNaN(p.max_weight)) p.max_weight = 0;
+            
+                if(p.isCash && p.priceKRW !== undefined && p.cashKRW === undefined) {
+                    p.cashKRW = p.priceKRW; p.cashUSD = 0;
+                }
+            });
+            if(!appData.portfolio.find(p => p.ticker === 'CASH')) {
+                appData.portfolio.unshift({ id: Date.now(), ticker: 'CASH', qty: 0, avg: 0, price: 1, cashKRW: 0, cashUSD: 0, isCash: true, max_weight: 0 });
+            }
+        } else {
+            appData.portfolio = [{ id: Date.now(), ticker: 'CASH', qty: 0, avg: 0, price: 1, cashKRW: 0, cashUSD: 0, isCash: true, max_weight: 0 }];
+        }
+    }
+    function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); }
+    function renderFixedExpenses() {
+        const listContainer = document.getElementById('fixed-expenses-list');
+        const totalDisplay = document.getElementById('fixed-total-display');
+        listContainer.innerHTML = '';
+        appData.fixedExpenses.sort((a, b) => b.cost - a.cost);
+        let total = 0;
+        appData.fixedExpenses.forEach(item => {
+            if(item.active) total += (item.cost || 0);
+            const div = document.createElement('div');
+            div.className = 'fixed-row';
+            if(!item.active) div.classList.add('inactive');
+            div.innerHTML = `
+                <input type="checkbox" class="fixed-check" ${item.active ? 'checked' : ''} onchange="toggleFixedActive(${item.id})">
+                <input type="text" class="input-compact fixed-name-input" placeholder="내용" value="${item.name}" onchange="updateFixedExpense(${item.id}, 'name', this.value)">
+                <input type="text" class="input-compact fixed-cost-input" placeholder="0" value="${item.cost === 0 ? '' : fmtNum(item.cost)}" oninput="this.value = this.value.replace(/[^0-9]/g, '')" onchange="updateFixedExpense(${item.id}, 'cost', this.value)">
+                <button class="btn-row-del" onclick="deleteFixedExpense(${item.id})" style="font-size:1rem;">×</button>
+            `;
+            listContainer.appendChild(div);
+        });
+        totalDisplay.innerText = `₩ ${fmtNum(total)}`;
+    }
+    function addFixedExpense() {
+        appData.fixedExpenses.push({ id: Date.now(), name: '', cost: 0, active: true });
+        saveData(); renderFixedExpenses();
+    }
+    function toggleFixedActive(id) {
+        const item = appData.fixedExpenses.find(x => x.id === id);
+        if(item) { item.active = !item.active; saveData(); renderFixedExpenses(); }
+    }
+    function updateFixedExpense(id, key, val) {
+        const item = appData.fixedExpenses.find(x => x.id === id);
+        if (item) {
+            if (key === 'cost') item.cost = parseInt(val.replace(/,/g, '') || '0', 10);
+            else item.name = val;
+            saveData(); renderFixedExpenses();
+        }
+    }
+    function deleteFixedExpense(id) {
+        appData.fixedExpenses = appData.fixedExpenses.filter(x => x.id !== id);
+        saveData(); renderFixedExpenses();
+    }
+    function handleYtdInput(el) {
+        let raw = el.value.replace(/[^0-9]/g, '');
+        if(raw === '') { el.value = ''; appData.ytdStartAmount = 0; }
+        else { let num = parseInt(raw, 10); el.value = fmtNum(num); appData.ytdStartAmount = num; }
+        saveData(); updatePortfolioCalculations();
+    }
+    function handleRealizedInput(el, type) {
+        let raw = el.value.replace(/[^0-9-]/g, '');
+    
+        if(raw === '-') {
+            return;
+        }
+        let num = 0;
+        if(raw !== '') {
+            num = parseInt(raw, 10);
+            if(isNaN(num)) num = 0;
+            el.value = fmtNum(num);
+        } else {
+            el.value = '';
+        }
+    
+        if (type === 'kr') appData.realizedProfitKR = num;
+        else if (type === 'us') appData.realizedProfitUS = num;
+        saveData(); updateTaxCalculations();
+    }
+    function updateTaxCalculations() {
+        const usProfit = appData.realizedProfitUS || 0;
+        const krProfit = appData.realizedProfitKR || 0;
+        const totalProfit = usProfit + krProfit;
+        const totalEl = document.getElementById('realized-total-display');
+        if(totalEl) {
+            const totalStr = fmtNum(totalProfit);
+            totalEl.innerText = `₩ ${totalStr}`;
+            const colorClass = totalProfit > 0 ? 'tot-pos' : (totalProfit < 0 ? 'tot-neg' : 'tot-neu');
+            totalEl.className = `dash-val-sub ${colorClass}`;
+        }
+        const deductionLimit = 2500000;
+        let taxableAmount = usProfit - deductionLimit;
+        if (taxableAmount < 0) taxableAmount = 0;
+        const estimatedTax = taxableAmount * 0.22;
+        document.getElementById('tax-display').innerText = `₩ ${fmtNum(Math.floor(estimatedTax))}`;
+        let pct = (usProfit / deductionLimit) * 100;
+        if(pct > 100) pct = 100;
+        document.getElementById('tax-deduction-bar').style.width = `${pct}%`;
+    }
+    function onFocusNum(el) {
+        let val = el.value.replace(/[^0-9.-]/g, '');
+        let num = parseFloat(val);
+        if(num === 0 || isNaN(num)) el.value = ''; else el.value = val;
+    }
+    function onBlurNum(el, symbol) {
+        let val = el.value.replace(/[^0-9.-]/g, '');
+        let num = parseFloat(val) || 0;
+        if(symbol) el.value = symbol + ' ' + num.toLocaleString(); else el.value = num;
+    }
+    function handleCashInput(el, id, type) {
+        let raw = el.value.replace(/[^0-9.-]/g, '');
+        let num = parseFloat(raw) || 0;
+        const item = appData.portfolio.find(p => p.id === id);
+        if(item) {
+            if(type === 'krw') item.cashKRW = num;
+            else if(type === 'usd') item.cashUSD = num;
+            saveData(); updatePortfolioCalculations();
+        }
+    }
+    function showConfirm(msg, action) { document.getElementById('modal-msg').innerText = msg; pendingAction = action; document.getElementById('confirm-modal').classList.add('active'); }
+    function closeModal() { document.getElementById('confirm-modal').classList.remove('active'); pendingAction = null; }
+    function executeConfirm() { if(pendingAction) pendingAction(); closeModal(); }
+    function requestReset() {
+        showConfirm("모든 데이터를 완전히 삭제하고 초기화하시겠습니까?", () => {
+            appData = {
+                portfolio: [{ id: Date.now(), ticker: 'CASH', qty: 0, avg: 0, price: 1, cashKRW: 0, cashUSD: 0, isCash: true, max_weight: 0 }],
+                strategies: [],
+                realizedProfitKR: 0, realizedProfitUS: 0, fixedExpenses: [], memoText: "", ytdStartAmount: 0
+            };
+            saveData(); location.reload();
+        });
+    }
+    function requestDelPort(id) { showConfirm("이 종목을 삭제하시겠습니까?", () => { appData.portfolio = appData.portfolio.filter(p => p.id !== id); saveData(); renderPortfolio(); }); }
+    function toggleAutoRefresh() {
+        const toggle = document.getElementById('autoRefreshToggle');
+        if (toggle.checked) { if(!autoRefreshInterval) autoRefreshInterval = setInterval(updateAllData, 180000); }
+        else { clearInterval(autoRefreshInterval); autoRefreshInterval = null; }
+    }
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+    async function fetchViaProxy(targetUrl) {
+        const timestamp = Date.now();
+        let lastError = null;
+        for (let proxy of PROXIES) {
+            try {
+                const fullUrl = proxy + encodeURIComponent(targetUrl) + `&_t=${timestamp}`;
+                const res = await fetch(fullUrl);
+                if (!res.ok) throw new Error(`Status ${res.status}`);
+                const json = await res.json();
+                return json;
+            } catch (e) { lastError = e; }
+        }
+        throw lastError || new Error("All proxies failed");
+    }
+    // YTD Fetching & Rendering Logic
+    function renderYTDRanking() {
+        const container = document.getElementById('ytd-ranking-container');
+        if (!container) return;
+    
+        let combined = marketYTDData.map(d => ({
+            isUser: false,
+            label: d.label,
+            pct: d.pct !== null ? d.pct : -Infinity,
+            display: d.display,
+            isPos: d.pct !== null && d.pct >= 0
+        }));
+    
+        let uPct = userYTDPct !== null ? userYTDPct : -Infinity;
+        combined.push({
+            isUser: true,
+            label: '크삼ETF',
+            pct: uPct,
+            display: userYTDDisplay,
+            isPos: userYTDValue >= 0
+        });
+    
+        // Sort descending
+        combined.sort((a, b) => b.pct - a.pct);
+    
+        let html = '';
+        combined.forEach((item, index) => {
+            const colorClass = item.pct === -Infinity ? 'tot-neu' : (item.isPos ? 'tot-pos' : 'tot-neg');
+        
+            if (item.isUser) {
+                let borderStyles = '';
+                let paddingStyles = 'padding-top: 8px; padding-bottom: 8px; margin-top: 10px; margin-bottom: 10px;';
+            
+                if (index === 0) {
+                    borderStyles = 'border-bottom: 1px dashed #666;';
+                    paddingStyles = 'padding-bottom: 8px; margin-top: 10px; margin-bottom: 10px;';
+                } else if (index === combined.length - 1) {
+                    borderStyles = 'border-top: 1px dashed #666;';
+                    paddingStyles = 'padding-top: 8px; margin-top: 10px; margin-bottom: 10px;';
+                } else {
+                    borderStyles = 'border-top: 1px dashed #666; border-bottom: 1px dashed #666;';
+                }
+            
+                html += `
+                <div class="dash-pair" style="${borderStyles} ${paddingStyles}">
+                    <span class="dash-label">${item.label}</span>
+                    <span class="dash-val-sub ${colorClass}" style="font-size: 1.05rem;">${item.display}</span>
+                </div>
+                `;
+            } else {
+                html += `
+                <div class="dash-pair" style="margin-top: 10px;">
+                    <span class="dash-label">${item.label}</span>
+                    <span class="dash-val-sub-small ${colorClass}">${item.display}</span>
+                </div>
+                `;
+            }
+        });
+    
+        container.innerHTML = html;
+        return combined;
+    }
+    async function fetchMarketYTD() {
+        for (let item of marketYTDData) {
+            const url = `https://query1.finance.yahoo.com/v8/finance/chart/${item.ticker}?interval=1d&range=ytd`;
+            try {
+                const json = await fetchViaProxy(url);
+                const meta = json.chart.result[0].meta;
+                const cur = meta.regularMarketPrice;
+                const prev = meta.chartPreviousClose;
+            
+                if(cur && prev) {
+                    const pct = ((cur - prev) / prev) * 100;
+                    const priceStr = cur.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                    const pctStr = `${pct > 0 ? '+' : ''}${pct.toFixed(2)}%`;
+                    item.pct = pct;
+                    item.display = `${priceStr} (${pctStr})`;
+                }
+            } catch(e) {
+                console.warn(`Market YTD fetch failed: ${item.ticker}`);
+            }
+        }
+        renderYTDRanking();
+    }
+    function disableAllInputs(disable) {
+        const inputs = document.querySelectorAll('input, [contenteditable]');
+        inputs.forEach(el => {
+            if (disable) {
+                if (el.tagName === 'INPUT') el.disabled = true;
+                else el.setAttribute('contenteditable', 'false');
+            } else {
+                if (el.tagName === 'INPUT') el.disabled = false;
+                else el.setAttribute('contenteditable', 'true');
+            }
+        });
+    }
+    async function updateAllData() {
+        if(isFetching) return;
+        isFetching = true;
+        disableAllInputs(true);
+        const updateEl = document.getElementById('last-update-time');
+        if(updateEl) {
+             const now = new Date().toTimeString().split(' ')[0];
+             updateEl.innerText = `${now} (데이터 수신중..)`;
+             updateEl.className = 'update-time update-status-busy';
+        }
+    
+        const p1 = fetchExchangeRate();
+        const p2 = fetchMarketYTD();
+        await Promise.all([p1, p2]);
+        const items = appData.portfolio.filter(p => p.ticker && p.ticker !== 'TICKER' && !p.isCash);
+        for (let i = 0; i < items.length; i++) {
+            const item = items[i];
+            if(updateEl) {
+                updateEl.innerText = `[${i+1}/${items.length}] ${item.ticker} 갱신..`;
+                updateEl.className = 'update-time update-status-retry';
+            }
+            if (isNumericTicker(item.ticker)) await fetchKR_Naver(item); else await fetchUS_Yahoo(item);
+            if(i < items.length - 1) await sleep(1000);
+        }
+        isFetching = false;
+        disableAllInputs(false);
+        if(updateEl) {
+             const finishTime = new Date().toTimeString().split(' ')[0];
+             updateEl.innerText = `${finishTime} (완료)`;
+             updateEl.className = 'update-time update-status-safe';
+        }
+        saveData(); updatePortfolioCalculations(); renderPortfolio();
+    }
+    async function fetchExchangeRate() {
+        const url = `https://query1.finance.yahoo.com/v8/finance/chart/KRW=X?interval=1d&range=1d`;
+        try {
+            const json = await fetchViaProxy(url);
+            const meta = json.chart.result[0].meta;
+            const price = meta.regularMarketPrice || meta.chartPreviousClose;
+            if (price) {
+                globalRate = price;
+                const valEl = document.getElementById(`idx-krw-val`);
+                if(valEl) valEl.innerText = '₩ ' + globalRate.toLocaleString(undefined, {maximumFractionDigits: 1});
+            }
+        } catch(e) { console.warn("FX Error"); }
+    }
+    async function fetchKR_Naver(item) {
+        try {
+            const url = `https://m.stock.naver.com/api/stock/${item.ticker}/basic`;
+            const json = await fetchViaProxy(url);
+            if (json.closePrice) {
+                const price = parseFloat(json.closePrice.replace(/,/g, ''));
+                let prevClose = price;
+                if (json.fluctuationsRatio) {
+                    const ratio = parseFloat(json.fluctuationsRatio);
+                    prevClose = price / (1 + (ratio / 100));
+                }
+                item.price = price; item.prevClose = prevClose; item.symbolName = json.stockName;
+                saveData(); updatePortfolioCalculations(); renderPortfolio();
+            }
+        } catch (e) { console.warn(`Naver fetch failed: ${item.ticker}`); }
+    }
+    async function fetchUS_Yahoo(item) {
+        try {
+            const url = `https://query1.finance.yahoo.com/v8/finance/chart/${item.ticker}?interval=1d&range=1d`;
+            const json = await fetchViaProxy(url);
+            const meta = json.chart.result[0].meta;
+            const price = meta.regularMarketPrice;
+            const prevClose = meta.chartPreviousClose || meta.previousClose;
+            const finalPrice = price || prevClose;
+            if (finalPrice) {
+                item.price = finalPrice; item.prevClose = prevClose;
+                saveData(); updatePortfolioCalculations(); renderPortfolio();
+            }
+        } catch (e) { console.warn(`Yahoo fetch failed: ${item.ticker}`); }
+    }
+    function addPortRow() {
+        const newId = Date.now();
+        appData.portfolio.unshift({ id: newId, ticker: 'TICKER', qty: 0, avg: 0, price: 0, isCash: false, max_weight: 0, splitProfit: false });
+        saveData(); renderPortfolio();
+    }
+    // --- FLYOUT DROPDOWN LOGIC ---
+    function closeAllMenus() {
+        const menus = document.querySelectorAll('.weight-menu-level1');
+        menus.forEach(m => m.remove());
+    }
+    function openWeightMenu(event, id) {
+        event.stopPropagation();
+    
+        closeAllMenus();
+        const item = appData.portfolio.find(p => p.id === id);
+        const currentVal = item ? (item.max_weight || 0) : 0;
+        const menu = document.createElement('div');
+        menu.className = 'weight-menu-level1 active';
+    
+        const trigger = event.currentTarget;
+        const rect = trigger.getBoundingClientRect();
+        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        const scrollLeft = window.pageXOffset || document.documentElement.scrollLeft;
+    
+        menu.style.top = (rect.bottom + scrollTop + 2) + 'px';
+    
+        const triggerRight = rect.right + scrollLeft;
+        menu.style.left = (triggerRight - 140) + 'px';
+        let html = '';
+    
+        WEIGHT_RANGES.forEach((range, idx) => {
+            const isSelectedGroup = (currentVal >= range.min && currentVal <= range.max);
+            const groupClass = isSelectedGroup ? 'weight-item-l1 selected' : 'weight-item-l1';
+        
+            let subHtml = `<div class="weight-menu-level2" id="sub-${id}-${idx}">`;
+        
+            for (let w = range.max; w >= range.min; w--) {
+                const isSelected = (currentVal === w);
+                const itemClass = isSelected ? 'weight-item-l2 selected' : 'weight-item-l2';
+                const label = `${w}%`;
+                subHtml += `<div class="${itemClass}" onclick="setWeight(${id}, ${w})">${label}</div>`;
+            }
+            subHtml += `</div>`;
+            html += `<div class="${groupClass}" onclick="toggleSubMenu(event, 'sub-${id}-${idx}')">
+                        ${range.label}
+                        ${subHtml}
+                      </div>`;
+        });
+        const isZero = (currentVal === 0);
+        html += `<div class="${isZero ? 'weight-item-l1 selected' : 'weight-item-l1'}" onclick="setWeight(${id}, 0)">
+                    선택 안함 (0%)
+                 </div>`;
+        menu.innerHTML = html;
+        document.body.appendChild(menu);
+        const menuRect = menu.getBoundingClientRect();
+        menu.style.left = (triggerRight - menuRect.width) + 'px';
+    }
+    function toggleSubMenu(event, subId) {
+        event.stopPropagation();
+    
+        const parentMenu = event.currentTarget.parentElement;
+        const allSubs = parentMenu.querySelectorAll('.weight-menu-level2');
+        allSubs.forEach(sub => {
+            if(sub.id !== subId) sub.classList.remove('active');
+        });
+        const target = document.getElementById(subId);
+        if(target) {
+            if(target.classList.contains('active')) {
+                target.classList.remove('active');
+            } else {
+                target.classList.add('active');
+            }
+        }
+    }
+    function setWeight(id, val) {
+        updatePortItem(id, 'max_weight', val);
+        closeAllMenus();
+    }
+    function updatePortItem(id, key, val) {
+        const item = appData.portfolio.find(p => p.id === id);
+        if(item) {
+            if(key === 'ticker') item[key] = val.toUpperCase().trim();
+            else if(key === 'max_weight') item[key] = parseFloat(val);
+            else {
+                let num = parseFloat(val.replace(/,/g, ''));
+                if(isNaN(num)) num = 0;
+                item[key] = num;
+            }
+            saveData(); updatePortfolioCalculations(); renderPortfolio();
+        }
+    }
+    function renderPortfolio() {
+        const tbody = document.getElementById('port-body');
+        tbody.innerHTML = '';
+    
+        const sortComparator = (a, b) => {
+            const wA = a.max_weight || 0; const wB = b.max_weight || 0;
+            if (wA !== wB) return wB - wA;
+            const curA = a.price || 0; const avgA = a.avg || 0;
+            const roiA = (a.qty > 0 && avgA > 0) ? ((curA - avgA) / avgA) : -999;
+            const curB = b.price || 0; const avgB = b.avg || 0;
+            const roiB = (b.qty > 0 && avgB > 0) ? ((curB - avgB) / avgB) : -999;
+            return roiB - roiA;
+        };
+        const stockItems = appData.portfolio.filter(p => !p.isCash);
+        const validItems = stockItems.filter(p => p.ticker && p.ticker !== 'TICKER');
+        const invalidItems = stockItems.filter(p => !p.ticker || p.ticker === 'TICKER');
+        const safeRate = globalRate > 0 ? globalRate : 1430;
+    
+        const createStockRow = (item) => {
+            const isKR = isNumericTicker(item.ticker);
+            const formatVal = (val, isFloat) => {
+                if(val === 0) return "";
+                if(isFloat) return val.toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 2});
+                return fmtNum(Math.round(val));
+            };
+            const displayQtyStr = formatVal(item.qty, true);
+            const displayAvgStr = isKR ? formatVal(item.avg, false) : formatVal(item.avg, true);
+            const displayPrice = isKR ? fmtNum(Math.round(item.price)) : item.price.toLocaleString(undefined, {maximumFractionDigits:2});
+            let displayTicker = item.ticker;
+            if (isKR && item.symbolName) displayTicker = item.symbolName;
+        
+            const selectedW = item.max_weight || 0;
+            const weightColor = selectedW > 0 ? '#e0e0e0' : '#666';
+            const cur = item.price || 0;
+            const inv = item.qty * item.avg;
+            const eva = item.qty * cur;
+            const pl = eva - inv;
+            const rawPct = (inv > 0 ? (pl / inv * 100) : 0);
+            const plPctStr = `(${rawPct > 0 ? '+' : ''}${rawPct.toFixed(2)}%)`;
+            const trMain = document.createElement('tr');
+            trMain.innerHTML = `
+                <td class="ticker-col">
+                    <div class="ticker-wrapper">
+                        <input type="text" class="port-ticker-input" value="${displayTicker}" onfocus="if(this.value==='TICKER') this.value=''" onchange="updatePortItem(${item.id}, 'ticker', this.value)">
+                    </div>
+                </td>
+                <td><input type="text" class="price-input-underline" value="${displayQtyStr}" placeholder="0" oninput="this.value = this.value.replace(/[^0-9.]/g, '')" onchange="updatePortItem(${item.id}, 'qty', this.value)"></td>
+                <td><input type="text" class="price-input-underline" value="${displayAvgStr}" placeholder="0" oninput="this.value = this.value.replace(/[^0-9.]/g, '')" onchange="updatePortItem(${item.id}, 'avg', this.value)"></td>
+                <td><input type="text" class="price-input-underline" id="port-price-in-${item.id}" value="${displayPrice}" onchange="updatePortItem(${item.id}, 'price', this.value)"></td>
+                <td><span id="port-day-pct-${item.id}" class="uni-text" style="display:block; text-align:right;">...</span></td>
+                <td><span class="uni-text" id="buy-krw-${item.id}">₩0</span></td>
+                <td><span class="uni-text" id="eval-krw-${item.id}">₩0</span></td>
+                <td class="val-display">
+                    <div style="display:flex; justify-content:flex-end; align-items:center; gap:8px;">
+                        <span class="uni-text" id="pl-krw-${item.id}" style="text-align:right;">₩0</span>
+                        <span id="pl-pct-${item.id}" class="uni-text" style="text-align:right; display:inline-block;">${plPctStr}</span>
+                    </div>
+                </td>
+                <td>
+                    <div style="display:flex; justify-content:flex-end; align-items:center;">
+                        <span id="port-weight-${item.id}" class="uni-text">0.0%</span>
+                        <span style="margin:0 8px; color:#555;">/</span>
+                        <div class="weight-dropdown-wrapper">
+                            <div class="weight-trigger" onclick="openWeightMenu(event, ${item.id})" style="color:${weightColor}">
+                                ${selectedW > 0 ? selectedW + '%' : '선택'}
+                            </div>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <div style="display:flex; align-items:center; justify-content:flex-end;">
+                        <button class="btn-row-del" onclick="requestDelPort(${item.id})">×</button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(trMain);
+        };
+        const ranges = [
+            { min: 20, max: 30 },
+            { min: 10, max: 19 },
+            { min: 5, max: 9 },
+            { min: 1, max: 4 }
+        ];
+        let renderedIds = new Set();
+        ranges.forEach(range => {
+            const groupItems = validItems.filter(p => { const w = p.max_weight || 0; return w >= range.min && w <= range.max; });
+            if (groupItems.length > 0) {
+                const headerRow = document.createElement('tr'); headerRow.className = 'group-header-row'; headerRow.innerHTML = `<td colspan="10"></td>`; tbody.appendChild(headerRow);
+                groupItems.sort(sortComparator);
+                groupItems.forEach(item => { createStockRow(item); renderedIds.add(item.id); });
+            }
+        });
+        const otherItems = validItems.filter(p => !renderedIds.has(p.id));
+        if(otherItems.length > 0) {
+            const headerRow = document.createElement('tr'); headerRow.className = 'group-header-row'; headerRow.innerHTML = `<td colspan="10"></td>`; tbody.appendChild(headerRow);
+            otherItems.sort(sortComparator);
+            otherItems.forEach(item => createStockRow(item));
+        }
+    
+        if(invalidItems.length > 0) {
+            const headerRow = document.createElement('tr'); headerRow.className = 'group-header-row'; headerRow.innerHTML = `<td colspan="10"></td>`; tbody.appendChild(headerRow);
+            invalidItems.forEach(item => createStockRow(item));
+        }
+        const cashSepRow = document.createElement('tr'); cashSepRow.className = 'group-header-row'; cashSepRow.innerHTML = '<td colspan="10"></td>'; tbody.appendChild(cashSepRow);
+        const cashItems = appData.portfolio.filter(p => p.isCash);
+        cashItems.forEach(item => {
+            const trCash = document.createElement('tr');
+        
+            let displayKRW = (item.cashKRW || 0) === 0 ? '' : '₩ ' + (item.cashKRW || 0).toLocaleString();
+            let displayUSD = (item.cashUSD || 0) === 0 ? '' : '$ ' + (item.cashUSD || 0).toLocaleString();
+        
+            const totalCashValKRW = (item.cashKRW || 0) + ((item.cashUSD || 0) * safeRate);
+            const selectedW = item.max_weight || 0;
+            const weightColor = selectedW > 0 ? '#e0e0e0' : '#666';
+            trCash.innerHTML = `
+                <td class="ticker-col">
+                    <div class="ticker-wrapper"><span class="cash-ticker-label">현금 (CASH)</span></div>
+                </td>
+                <td colspan="2" style="padding: 4px;">
+                      <div style="display:flex; align-items:center; justify-content:flex-end; gap:5px;">
+                        <input type="text" class="table-cash-input" placeholder="$ 0" value="${displayUSD}"
+                               onfocus="onFocusNum(this)"
+                               onblur="onBlurNum(this, '$')"
+                               oninput="handleCashInput(this, ${item.id}, 'usd')">
+                    </div>
+                </td>
+            
+                <td colspan="2" style="padding: 4px;">
+                    <div style="display:flex; align-items:center; justify-content:flex-end; gap:5px;">
+                        <input type="text" class="table-cash-input" placeholder="₩ 0" value="${displayKRW}"
+                               onfocus="onFocusNum(this)"
+                               onblur="onBlurNum(this, '₩')"
+                               oninput="handleCashInput(this, ${item.id}, 'krw')">
+                    </div>
+                </td>
+                <td></td>
+                <td style="text-align:right;">
+                    <span id="cash-total-val-${item.id}" class="uni-text">₩ ${fmtNum(Math.round(totalCashValKRW))}</span>
+                </td>
+                <td></td>
+                <td style="text-align:right;">
+                      <div style="display:flex; justify-content:flex-end; align-items:center;">
+                        <span id="port-weight-${item.id}" class="uni-text">0.0%</span>
+                        <span style="margin:0 8px; color:#555;">/</span>
+                        <div class="weight-dropdown-wrapper">
+                            <div class="weight-trigger" onclick="openWeightMenu(event, ${item.id})" style="color:${weightColor}">
+                                ${selectedW > 0 ? selectedW + '%' : '선택'}
+                            </div>
+                        </div>
+                    </div>
+                </td>
+                <td></td>
+            `;
+            tbody.appendChild(trCash);
+        });
+        const sumRow = document.createElement('tr');
+        sumRow.innerHTML = `
+            <td></td>
+            <td colspan="2" style="padding: 4px;">
+                <div style="display:flex; align-items:center; justify-content:flex-end; gap:5px;">
+                   <span id="footer-usd-krw-val" style="width: 150px; text-align: right; font-size: 0.85rem; font-weight: bold; color: #aaa; padding: 2px 4px;">₩ 0</span>
+                </div>
+            </td>
+            <td colspan="5"></td>
+            <td style="text-align: right; padding-right: 2px;">
+                <div style="display:flex; justify-content:flex-end; align-items:center; gap: 8px;">
+                    <span style="color: #666; font-size: 0.85rem;">목표 비중 합계</span>
+                    <span id="total-target-weight-sum" class="uni-text" style="font-weight:bold;">0%</span>
+                </div>
+            </td>
+            <td></td>
+        `;
+        tbody.appendChild(sumRow);
+        updatePortfolioCalculations(); renderStrategyDashboard();
+    }
+    function saveMemoState(skipSaveStorage = false) {
+        const memoEl = document.getElementById('main-memo');
+        if(!memoEl) return;
+    
+        let text = "";
+        const childNodes = memoEl.childNodes;
+    
+        childNodes.forEach(node => {
+            if (node.nodeType === Node.ELEMENT_NODE) {
+                if(node.classList.contains('memo-auto-text')) {
+                    text += node.innerText + "\n";
+                } else if (node.classList.contains('memo-user-row')) {
+                    const inputSpan = node.querySelector('.memo-user-input');
+                    const val = inputSpan.innerText;
+                    text += "- " + val + "\n";
+                } else if (node.nodeName === 'BR') {
+                    text += "\n";
+                }
+            }
+        });
+        appData.memoText = text.trimEnd() + "\n";
+        if (!skipSaveStorage) {
+            saveData();
+        }
+    }
+    function updateMemoArea(tAssetUSD, safeRate, ytdPctStrMemo) {
+        const memoEl = document.getElementById('main-memo');
+        if (!memoEl) return;
+    
+        if (memoEl.contains(document.activeElement)) return;
+        const notes = {};
+        const lines = (appData.memoText || "").split('\n');
+        let currentTicker = null;
+        for(let i=0; i<lines.length; i++) {
+            let line = lines[i];
+            const tMatch = line.match(/^-\s+\$(.*)/);
+            if(tMatch) {
+                currentTicker = tMatch[1].trim();
+            } else if (currentTicker && line.startsWith('- 비중:')) {
+                let noteLines = [];
+                let j = i + 1;
+                while(j < lines.length && !lines[j].match(/^-\s+\$/) && !lines[j].startsWith('- 현금 비중:')) {
+                    noteLines.push(lines[j]);
+                    j++;
+                }
+                let extractedNote = noteLines.join('\n');
+                extractedNote = extractedNote.trimEnd();
+                if (extractedNote.startsWith('- ')) {
+                    extractedNote = extractedNote.substring(2);
+                } else if (extractedNote.trim() === '-') {
+                    extractedNote = "";
+                }
+                notes[currentTicker] = extractedNote;
+                i = j - 1;
+                currentTicker = null;
+            }
+        }
+        const d = new Date();
+        const year = d.getFullYear();
+        const month = d.getMonth() + 1;
+        const week = Math.ceil(d.getDate() / 7);
+        let html = `<div class="memo-auto-text">&lt;${year}년 ${month}월 ${week}주차 포트폴리오 업데이트&gt;</div><br>`;
+        html += `<div class="memo-auto-text">- YTD 올해 수익률: ${ytdPctStrMemo}</div><br>`;
+        const validItems = appData.portfolio.filter(p => !p.isCash && p.ticker && p.ticker !== 'TICKER');
+        validItems.sort((a, b) => {
+            const wA = a.max_weight || 0; const wB = b.max_weight || 0;
+            if (wA !== wB) return wB - wA;
+            const evA = a.qty * (a.price || 0);
+            const evB = b.qty * (b.price || 0);
+            return evB - evA;
+        });
+        validItems.forEach(p => {
+            const isKR = isNumericTicker(p.ticker);
+            let myValUSD = isKR ? ((p.qty * (p.price||0)) / safeRate) : (p.qty * (p.price||0));
+            const weight = tAssetUSD > 0 ? (myValUSD / tAssetUSD) * 100 : 0;
+            let fmtWeight = parseFloat(weight.toFixed(1));
+            const cur = p.price || 0;
+            const inv = p.qty * p.avg;
+            const eva = p.qty * cur;
+            const pl = eva - inv;
+            const plPctVal = inv > 0 ? (pl / inv * 100) : 0;
+            const plPctStrDisplay = `${plPctVal >= 0 ? '+' : ''}${parseFloat(plPctVal.toFixed(2))}%`;
+            let memoStockName = "";
+            let searchKey = "";
+        
+            if (isKR && p.symbolName) {
+                memoStockName = `$${p.symbolName}`;
+                searchKey = p.symbolName;
+            } else {
+                let namePart = p.symbolName ? ` ${p.symbolName}` : '';
+                memoStockName = `$${p.ticker}${namePart}`;
+                searchKey = `${p.ticker}${namePart}`;
+            }
+            html += `<div class="memo-auto-text">- ${memoStockName}</div>`;
+        
+            html += `<div class="memo-auto-text">- 비중: ${fmtWeight}% 수익률: ${plPctStrDisplay}</div>`;
+            const existingNote = notes[searchKey] || "";
+        
+            html += `<div class="memo-user-row">
+                        <span class="memo-user-prefix">- </span><span class="memo-user-input" contenteditable="true" oninput="saveMemoState()">${existingNote}</span>
+                     </div><br>`;
+        });
+        const cashItem = appData.portfolio.find(p => p.isCash);
+        let cashWeight = 0;
+        if (cashItem && tAssetUSD > 0) {
+            const myCashValUSD = ((cashItem.cashKRW||0)/safeRate) + (cashItem.cashUSD||0);
+            cashWeight = (myCashValUSD / tAssetUSD) * 100;
+        }
+        let fmtCashWeight = parseFloat(cashWeight.toFixed(1));
+    
+        html += `<div class="memo-auto-text">- 현금 비중: ${fmtCashWeight}%</div>`;
+        if (memoEl.innerHTML !== html) {
+            memoEl.innerHTML = html;
+            saveMemoState(true);
+        }
+    }
+    function updatePortfolioCalculations() {
+        let stockValUSD = 0, stockInvestUSD = 0, totalDayChangeUSD = 0;
+        let dayChangeKR_USD = 0, dayChangeUS_USD = 0;
+        let totalValKRW_KR = 0; let totalValKRW_US = 0; let totalValKRW_Cash = 0;
+        let totalInvestKRW_KR = 0; let totalInvestKRW_US = 0;
+        const safeRate = globalRate > 0 ? globalRate : 1430;
+    
+        let totalCashUSD = 0;
+        appData.portfolio.forEach(p => {
+            const isKR = isNumericTicker(p.ticker);
+            const cur = p.price || 0, prev = p.prevClose || cur;
+            if(p.isCash) {
+                const myCashKRW = (p.cashKRW || 0) + ((p.cashUSD || 0) * safeRate);
+                totalValKRW_Cash += myCashKRW;
+                stockValUSD += myCashKRW / safeRate;
+                totalCashUSD += (p.cashUSD || 0);
+            } else {
+                if (isKR) {
+                    const myEvalKRW = p.qty * cur;
+                    totalValKRW_KR += myEvalKRW;
+                    totalInvestKRW_KR += p.qty * p.avg;
+                    stockValUSD += myEvalKRW / safeRate;
+                    stockInvestUSD += (p.qty * p.avg) / safeRate;
+                    dayChangeKR_USD += ((cur - prev) * p.qty) / safeRate;
+                } else {
+                    const myEvalUSD = p.qty * cur;
+                    totalValKRW_US += myEvalUSD * safeRate;
+                    totalInvestKRW_US += (p.qty * p.avg) * safeRate;
+                    stockValUSD += myEvalUSD;
+                    stockInvestUSD += (p.qty * p.avg);
+                    dayChangeUS_USD += (cur - prev) * p.qty;
+                }
+            }
+        });
+        const footerEl = document.getElementById('footer-usd-krw-val');
+        if(footerEl) {
+             const convKRW = totalCashUSD * safeRate;
+             if(totalCashUSD === 0) footerEl.innerText = "";
+             else footerEl.innerText = '₩ ' + fmtNum(Math.round(convKRW));
+        }
+        const totalAssetUSD = stockValUSD;
+        const tAssetKRW = totalAssetUSD * safeRate;
+        let totalTargetSum = 0;
+    
+        appData.portfolio.forEach(p => {
+             if(p.isCash) {
+                let tw = parseFloat(p.max_weight);
+                if(!isNaN(tw) && tw > 0) totalTargetSum += tw;
+             } else if (p.ticker && p.ticker !== 'TICKER') {
+                let tw = parseFloat(p.max_weight);
+                if(!isNaN(tw) && tw > 0) totalTargetSum += tw;
+             }
+        });
+        const sumEl = document.getElementById('total-target-weight-sum');
+        if(sumEl) {
+            sumEl.innerText = `${totalTargetSum.toFixed(1)}%`;
+            sumEl.style.color = totalTargetSum > 100 ? 'var(--danger-color)' : (totalTargetSum === 100 ? 'var(--success-color)' : '#e0e0e0');
+        }
+        appData.portfolio.forEach(p => {
+            const isKR = isNumericTicker(p.ticker);
+            let myValUSD = 0;
+            if (p.isCash) myValUSD = ((p.cashKRW||0)/safeRate) + (p.cashUSD||0);
+            else myValUSD = isKR ? ((p.qty * (p.price||0)) / safeRate) : (p.qty * (p.price||0));
+        
+            const weight = totalAssetUSD > 0 ? (myValUSD / totalAssetUSD) * 100 : 0;
+            const wEl = document.getElementById(`port-weight-${p.id}`);
+        
+            if (p.isCash) {
+                if(wEl) wEl.innerText = `${weight.toFixed(1)}%`;
+            
+                const totalCashValKRW = (p.cashKRW || 0) + ((p.cashUSD || 0) * safeRate);
+                const valEl = document.getElementById(`cash-total-val-${p.id}`);
+                if(valEl) valEl.innerText = `₩ ${fmtNum(Math.round(totalCashValKRW))}`;
+            } else {
+                if(wEl) wEl.innerText = weight.toFixed(1) + '%';
+            }
+        
+            if(!p.isCash) {
+                const cur = p.price || 0, prev = p.prevClose || cur;
+                const inv = p.qty * p.avg; const eva = p.qty * cur; const pl = eva - inv;
+                const dPct = prev > 0 ? ((cur - prev) / prev) * 100 : 0;
+                const pIn = document.getElementById(`port-price-in-${p.id}`);
+                if(pIn && document.activeElement !== pIn) {
+                      if(isKR) pIn.value = fmtNum(Math.round(cur)); else pIn.value = cur.toLocaleString(undefined, {minimumFractionDigits: 2});
+                }
+                const pSp = document.getElementById(`port-day-pct-${p.id}`);
+                if(pSp) { pSp.style.color = dPct > 0 ? 'var(--success-color)' : (dPct < 0 ? 'var(--danger-color)' : '#888'); pSp.innerText = `(${dPct>=0?'+':''}${dPct.toFixed(2)}%)`; }
+                const rateMult = isKR ? 1 : safeRate;
+                document.getElementById(`buy-krw-${p.id}`).innerText = `₩ ${fmtNum((inv * rateMult).toFixed(0))}`;
+                document.getElementById(`eval-krw-${p.id}`).innerText = `₩ ${fmtNum((eva * rateMult).toFixed(0))}`;
+            
+                const plVal = `₩ ${fmtNum((pl * rateMult).toFixed(0))}`;
+                const plPctVal = (inv > 0 ? (pl / inv * 100) : 0);
+                const plPctStr = `(${plPctVal > 0 ? '+' : ''}${plPctVal.toFixed(2)}%)`;
+            
+                const plKrwEl = document.getElementById(`pl-krw-${p.id}`);
+                plKrwEl.className = `uni-text ${pl>0?'txt-pos':(pl<0?'txt-neg':'txt-neu')}`; plKrwEl.innerText = plVal;
+            
+                const plPctEl = document.getElementById(`pl-pct-${p.id}`);
+                if(plPctEl) { plPctEl.className = `uni-text ${pl>0?'txt-pos':(pl<0?'txt-neg':'txt-neu')}`; plPctEl.innerText = plPctStr; }
+            }
+        });
+        const tStockInvestKRW = stockInvestUSD * safeRate; const tStockEvalKRW = tAssetKRW - totalValKRW_Cash; const tPLKRW = tStockEvalKRW - tStockInvestKRW;
+        document.getElementById('total-invest-krw').innerText = `₩ ${fmtNum(tStockInvestKRW.toFixed(0))}`;
+        document.getElementById('total-asset-krw').innerText = `₩ ${fmtNum(tAssetKRW.toFixed(0))}`;
+    
+        const tPlPct = (tStockInvestKRW > 0 ? (tPLKRW / tStockInvestKRW * 100) : 0);
+        document.getElementById('total-profit-display').innerText = `₩ ${fmtNum(tPLKRW.toFixed(0))} (${tPlPct >= 0 ? '+' : ''}${tPlPct.toFixed(2)}%)`;
+        document.getElementById('total-profit-display').className = `dash-val-sub ${tPLKRW>=0?'tot-pos':'tot-neg'}`;
+    
+        const dayKRW = (dayChangeKR_USD + dayChangeUS_USD) * safeRate;
+        const dPct = (totalAssetUSD - (dayChangeKR_USD + dayChangeUS_USD)) > 0 ? ((dayChangeKR_USD + dayChangeUS_USD) / (totalAssetUSD - (dayChangeKR_USD + dayChangeUS_USD)) * 100) : 0;
+        document.getElementById('total-day-display').innerText = `₩ ${fmtNum(dayKRW.toFixed(0))} (${dayKRW >= 0 ? '+' : ''}${dPct.toFixed(2)}%)`;
+        document.getElementById('total-day-display').className = `dash-val-sub ${dayKRW>=0?'tot-pos':'tot-neg'}`;
+    
+        const plKR_KRW = totalValKRW_KR - totalInvestKRW_KR;
+        const plUS_KRW = totalValKRW_US - totalInvestKRW_US;
+        const plKR_Pct = (totalInvestKRW_KR > 0 ? (plKR_KRW / totalInvestKRW_KR * 100) : 0);
+        const plUS_Pct = (totalInvestKRW_US > 0 ? (plUS_KRW / totalInvestKRW_US * 100) : 0);
+        document.getElementById('kr-total-profit-display').innerText = `₩ ${fmtNum(plKR_KRW.toFixed(0))} (${plKR_Pct >= 0 ? '+' : ''}${plKR_Pct.toFixed(2)}%)`;
+        document.getElementById('kr-total-profit-display').className = `dash-val-sub-small ${plKR_KRW>=0?'tot-pos':'tot-neg'}`;
+        document.getElementById('us-total-profit-display').innerText = `₩ ${fmtNum(plUS_KRW.toFixed(0))} (${plUS_Pct >= 0 ? '+' : ''}${plUS_Pct.toFixed(2)}%)`;
+        document.getElementById('us-total-profit-display').className = `dash-val-sub-small ${plUS_KRW>=0?'tot-pos':'tot-neg'}`;
+    
+        const dayKRW_KR = dayChangeKR_USD * safeRate;
+        const dayKRW_US = dayChangeUS_USD * safeRate;
+        const prevValKRW_KR = totalValKRW_KR - dayKRW_KR;
+        const prevValKRW_US = totalValKRW_US - dayKRW_US;
+        const dPct_KR = prevValKRW_KR > 0 ? (dayKRW_KR / prevValKRW_KR * 100) : 0;
+        const dPct_US = prevValKRW_US > 0 ? (dayKRW_US / prevValKRW_US * 100) : 0;
+        document.getElementById('kr-day-display').innerText = `₩ ${fmtNum(dayKRW_KR.toFixed(0))} (${dayKRW_KR >= 0 ? '+' : ''}${dPct_KR.toFixed(2)}%)`;
+        document.getElementById('kr-day-display').className = `dash-val-sub-small ${dayKRW_KR>=0?'tot-pos':'tot-neg'}`;
+        document.getElementById('us-day-display').innerText = `₩ ${fmtNum(dayKRW_US.toFixed(0))} (${dayKRW_US >= 0 ? '+' : ''}${dPct_US.toFixed(2)}%)`;
+        document.getElementById('us-day-display').className = `dash-val-sub-small ${dayKRW_US>=0?'tot-pos':'tot-neg'}`;
+    
+        const combined = renderYTDRanking();
+        let benchmarkLabel = "없음";
+        let benchmarkPct = 0;
+        const nonUserItems = combined.filter(item => !item.isUser);
+        if(nonUserItems.length > 0){
+            const top = nonUserItems[0];
+            benchmarkLabel = top.label;
+            benchmarkPct = top.pct;
+        }
+        const benchmarkEl = document.getElementById('target-benchmark');
+        if(benchmarkEl) benchmarkEl.innerText = benchmarkLabel;
+        let achievement = 0;
+        if(benchmarkPct !== 0 && userYTDPct !== null){
+            achievement = (userYTDPct / benchmarkPct) * 100;
+        }
+        document.getElementById('target-bar').style.width = `${Math.min(achievement, 100)}%`;
+        document.getElementById('target-pct').innerText = `${achievement.toFixed(2)}% 달성`;
+    
+        const ytdStart = appData.ytdStartAmount || 0;
+        let ytdPctStrMemo = "-";
+    
+        if(ytdStart > 0) {
+            const ytdDiff = tAssetKRW - ytdStart;
+            const ytdPct = (ytdDiff / ytdStart) * 100;
+        
+            userYTDPct = ytdPct;
+            userYTDValue = ytdDiff;
+            userYTDDisplay = `₩ ${fmtNum(ytdDiff.toFixed(0))} (${ytdPct >= 0 ? '+' : ''}${ytdPct.toFixed(2)}%)`;
+        
+            ytdPctStrMemo = `${ytdPct >= 0 ? '+' : ''}${ytdPct.toFixed(2)}%`;
+        } else {
+            userYTDPct = null;
+            userYTDValue = 0;
+            userYTDDisplay = '-';
+        
+            if (tAssetKRW > 0) ytdPctStrMemo = "0.00%";
+        }
+        renderYTDRanking();
+        if(tAssetKRW > 0) {
+            const pctKR = (totalValKRW_KR / tAssetKRW) * 100; const pctUS = (totalValKRW_US / tAssetKRW) * 100; const pctCash = (totalValKRW_Cash / tAssetKRW) * 100;
+            document.getElementById('bar-kr').style.width = `${pctKR}%`; document.getElementById('bar-us').style.width = `${pctUS}%`; document.getElementById('bar-cash').style.width = `${pctCash}%`;
+        
+            document.getElementById('label-kr').innerText = `국장 (${pctKR.toFixed(1)}%)`;
+            let roeKR = 0; if(totalInvestKRW_KR > 0) roeKR = ((totalValKRW_KR - totalInvestKRW_KR) / totalInvestKRW_KR) * 100;
+            document.getElementById('alloc-val-kr').innerHTML = `₩ ${fmtNum(Math.round(totalValKRW_KR))}`;
+            document.getElementById('label-us').innerText = `미장 (${pctUS.toFixed(1)}%)`;
+            let roeUS = 0; if(totalInvestKRW_US > 0) roeUS = ((totalValKRW_US - totalInvestKRW_US) / totalInvestKRW_US) * 100;
+            document.getElementById('alloc-val-us').innerHTML = `₩ ${fmtNum(Math.round(totalValKRW_US))}`;
+            document.getElementById('label-cash').innerText = `현금 (${pctCash.toFixed(1)}%)`;
+            document.getElementById('alloc-val-cash').innerHTML = `₩ ${fmtNum(Math.round(totalValKRW_Cash))}`;
+        } else {
+            document.getElementById('bar-kr').style.width = '0%'; document.getElementById('bar-us').style.width = '0%'; document.getElementById('bar-cash').style.width = '0%';
+            document.getElementById('label-kr').innerText = `국장 (0.0%)`; document.getElementById('alloc-val-kr').innerHTML = `₩ 0`;
+            document.getElementById('label-us').innerText = `미장 (0.0%)`; document.getElementById('alloc-val-us').innerHTML = `₩ 0`;
+            document.getElementById('label-cash').innerText = `현금 (0.0%)`; document.getElementById('alloc-val-cash').innerHTML = `₩ 0`;
+        }
+    
+        updateMemoArea(totalAssetUSD, safeRate, ytdPctStrMemo);
+    
+        renderStrategyDashboard();
+    }
+    function renderStrategyDashboard() {
+        const buyContainer = document.getElementById('strat-buy-container');
+        const sellContainer = document.getElementById('strat-sell-container');
+        buyContainer.innerHTML = ''; sellContainer.innerHTML = '';
+        let totalBuyNeeded = 0; let totalSellNeeded = 0;
+        let totalAssetUSD = 0;
+        const safeRate = globalRate > 0 ? globalRate : 1430;
+        appData.portfolio.forEach(p => {
+             if(p.isCash) totalAssetUSD += ((p.cashKRW || 0) / safeRate) + (p.cashUSD || 0);
+             else {
+                 const isKR = isNumericTicker(p.ticker);
+                 if(isKR) totalAssetUSD += (p.qty * (p.price||0)) / safeRate;
+                 else totalAssetUSD += (p.qty * (p.price||0));
+             }
+        });
+        if(totalAssetUSD === 0) return;
+        const buyItems = []; const sellItems = [];
+        appData.portfolio.forEach(p => {
+            if(p.isCash) {
+                const targetWeight = parseFloat(p.max_weight);
+                if(isNaN(targetWeight) || targetWeight === 0) return;
+                const myCashValUSD = ((p.cashKRW||0)/safeRate) + (p.cashUSD||0);
+                const curWeight = (myCashValUSD / totalAssetUSD) * 100;
+                const diffWeight = targetWeight - curWeight;
+                const diffUSD = totalAssetUSD * (diffWeight / 100);
+                const diffKRW = diffUSD * safeRate;
+            
+                const absDiff = Math.abs(diffKRW);
+                const totalAssetKRW = totalAssetUSD * safeRate;
+                if(absDiff < 100000 && absDiff < (totalAssetKRW * 0.001)) return;
+                const itemData = { ticker: "CASH (현금)", isKR: true, diffQty: 0, diffKRW: diffKRW, absDiff: absDiff, isBuy: diffWeight > 0 };
+                if(diffWeight > 0) { totalBuyNeeded += diffKRW; buyItems.push(itemData); } else { totalSellNeeded += Math.abs(diffKRW); sellItems.push(itemData); }
+                return;
+            }
+            if(!p.ticker || p.ticker === 'TICKER') return;
+            const isKR = isNumericTicker(p.ticker);
+            const curPrice = p.price || 0;
+            if(curPrice === 0) return;
+            let valUSD = 0;
+            if(isKR) valUSD = (p.qty * curPrice) / safeRate; else valUSD = p.qty * curPrice;
+            const curWeight = (valUSD / totalAssetUSD) * 100;
+            let targetWeight = parseFloat(p.max_weight);
+            if(isNaN(targetWeight) || targetWeight === 0) return;
+            const diffWeight = targetWeight - curWeight;
+            const diffUSD = totalAssetUSD * (diffWeight / 100);
+            const diffQty = diffUSD / (isKR ? (curPrice/safeRate) : curPrice);
+            const diffKRW = diffUSD * safeRate;
+        
+            const absDiff = Math.abs(diffKRW);
+            const totalAssetKRW = totalAssetUSD * safeRate;
+            if(absDiff < 100000 && absDiff < (totalAssetKRW * 0.001)) return;
+            const itemData = { ticker: p.ticker, isKR: isKR, symbolName: p.symbolName, diffQty: diffQty, diffKRW: diffKRW, absDiff: absDiff, isBuy: diffWeight > 0 };
+            if (diffWeight > 0) { totalBuyNeeded += diffKRW; buyItems.push(itemData); } else { totalSellNeeded += Math.abs(diffKRW); sellItems.push(itemData); }
+        });
+        const sortAscending = (a, b) => a.absDiff - b.absDiff;
+        buyItems.sort(sortAscending); sellItems.sort(sortAscending);
+        const createAndAppendCard = (item, container) => {
+            const card = document.createElement('div'); card.className = 'strat-mini-card';
+            let actionColorClass = item.isBuy ? "text-buy" : "text-sell";
+            if(item.isBuy) card.style.borderColor = "var(--success-color)"; else card.style.borderColor = "var(--danger-color)";
+            let dispName = item.ticker; if(item.isKR && item.symbolName) dispName = item.symbolName;
+            let qtyText = "";
+            if(item.ticker !== "CASH (현금)") { qtyText = `<div class="mini-qty ${actionColorClass}">${item.diffQty > 0 ? '+' : ''}${item.diffQty.toFixed(item.isKR ? 0 : 2)}주</div>`; }
+            else { qtyText = `<div class="mini-qty ${actionColorClass}">비중 조절</div>`; }
+            card.innerHTML = `<div class="mini-ticker"><span>${dispName}</span></div>${qtyText}<div class="mini-amt">₩ ${fmtNum(item.absDiff.toFixed(0))}</div>`;
+            container.appendChild(card);
+        };
+        buyItems.forEach(item => createAndAppendCard(item, buyContainer));
+        sellItems.forEach(item => createAndAppendCard(item, sellContainer));
+        document.getElementById('strat-buy-total').innerText = `Total ₩ ${fmtNum(totalBuyNeeded.toFixed(0))}`;
+        document.getElementById('strat-sell-total').innerText = `Total ₩ ${fmtNum(totalSellNeeded.toFixed(0))}`;
+        if(buyContainer.children.length === 0) buyContainer.innerHTML = `<span class="empty-row-msg">매수 필요한 종목이 없습니다.</span>`;
+        if(sellContainer.children.length === 0) sellContainer.innerHTML = `<span class="empty-row-msg">매도 필요한 종목이 없습니다.</span>`;
+    }
+
+    /* ==================== 새로 추가된 PWA + 백업 기능 ==================== */
+    function exportData() {
+        const dataStr = JSON.stringify(appData, null, 2);
+        const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
+        const link = document.createElement('a');
+        link.setAttribute('href', dataUri);
+        link.setAttribute('download', `크삼ETF_백업_${new Date().toISOString().slice(0,10)}.json`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    function importData() {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.json';
+        input.onchange = e => {
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    appData = JSON.parse(ev.target.result);
+                    saveData();
+                    location.reload();
+                    alert('✅ 백업 불러오기 완료! 새로고침되었습니다.');
+                } catch(err) { alert('파일이 올바르지 않습니다.'); }
+            };
+            reader.readAsText(e.target.files[0]);
+        };
+        input.click();
+    }
+
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.style.display = 'inline-flex';
+    });
+
+    async function installApp() {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') installBtn.style.display = 'none';
+        deferredPrompt = null;
+    }
+
+    // 단일 파일 오프라인 지원 (sw.js 없이도 동작)
+    if ('serviceWorker' in navigator) {
+        const swCode = `
+            const CACHE_NAME = 'krsam-etf-v1';
+            self.addEventListener('install', e => {
+                e.waitUntil(
+                    caches.open(CACHE_NAME).then(cache => cache.addAll(['.', 'index.html']))
+                );
+            });
+            self.addEventListener('fetch', e => {
+                e.respondWith(
+                    caches.match(e.request).then(r => r || fetch(e.request))
+                );
+            });
+        `;
+        const blob = new Blob([swCode], {type: 'text/javascript'});
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+    }
+</script>
+</body>
+</html>
